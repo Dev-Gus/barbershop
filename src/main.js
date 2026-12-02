@@ -2,7 +2,6 @@
 const navbar = document.getElementById("navbar");
 const updateNavbar = () => navbar.classList.toggle("navbar-scrolled", window.scrollY > 40);
 window.addEventListener("scroll", updateNavbar, { passive: true });
-updateNavbar();
 const btn = document.getElementById("menu-btn");
 const menu = document.getElementById("mobile-menu");
 const bar1 = document.getElementById("bar1");
