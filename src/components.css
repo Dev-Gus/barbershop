@@ -38,8 +38,23 @@
 }
 
 .mobile-nav-link {
+  position: relative;
   color: var(--color-muted);
 }
+
+/* Enlarge hit areas without moving the visible controls. */
+#menu-btn { position: relative; }
+#menu-btn::after,
+.mobile-nav-link::after,
+.footer-link::after,
+.footer-social-link::after {
+  content: '';
+  position: absolute;
+}
+#menu-btn::after { inset: -7px -2px; }
+.mobile-nav-link::after { inset: -10px 0; }
+.footer-link::after { inset: -13px -5px; }
+.footer-social-link::after { inset: -13px -8px; }
 
 .mobile-menu {
   display: none;
