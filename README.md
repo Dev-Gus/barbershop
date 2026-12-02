@@ -5,7 +5,7 @@ Landing page — Barbero Maykol, Tacuarembó, Uruguay.
 
 ## Setup
 npm install
-npm run dev    # watch mode
+npm run dev    # watch CSS and JavaScript (no preview server)
 npm run build  # one-shot build
 
-> `src/output.css` is gitignored. Run `npm run build` after cloning before opening the site.
+> `src/output.css` and `src/main.min.js` are generated and gitignored. Run `npm run build` after cloning before opening the site. Netlify builds with `npm run build` and publishes `src`.

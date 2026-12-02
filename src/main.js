@@ -126,3 +126,22 @@ menu.querySelectorAll("a").forEach((a) => {
     if (e.key === "ArrowRight") navigate(1);
   });
 })();
+
+// Load the unchanged map only as its section approaches the viewport.
+(() => {
+  const map = document.getElementById("location-map");
+  const section = document.getElementById("ubicacion");
+  if (!map || !section) return;
+  const load = () => {
+    map.src = map.dataset.src;
+    delete map.dataset.src;
+  };
+  if (!("IntersectionObserver" in window)) { load(); return; }
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) {
+      load();
+      observer.disconnect();
+    }
+  }, { rootMargin: "600px 0px" });
+  observer.observe(section);
+})();
