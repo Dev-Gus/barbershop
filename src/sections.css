@@ -112,6 +112,7 @@
 
 .scroll-label {
   color: var(--color-muted);
+  opacity: 0.831;
 }
 
 .scroll-line {
@@ -287,6 +288,11 @@
 }
 
 .galeria-item {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: none;
+  text-align: inherit;
   position: relative;
   break-inside: avoid;
   margin-bottom: 0.75rem;
@@ -299,6 +305,14 @@
 
 .galeria-item:hover {
   border-color: var(--color-amber);
+}
+
+.galeria-item img { height: auto; }
+
+.galeria-item:focus-visible,
+.lightbox button:focus-visible {
+  outline: 2px solid var(--color-cream);
+  outline-offset: 3px;
 }
 
 /* Aspect ratio variants */
@@ -399,6 +413,8 @@
 }
 
 .lightbox-content img {
+  width: auto;
+  height: auto;
   max-width: 100%;
   max-height: 85vh;
   object-fit: contain;
@@ -628,7 +644,7 @@
 
 .ubicacion-closed .ubicacion-shift {
   color: var(--color-amber);
-  opacity: 0.4;
+  opacity: 0.877;
   font-style: italic;
 }
 
@@ -853,7 +869,7 @@
   color: var(--color-amber);
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  opacity: 0.7;
+  opacity: 0.809;
 }
 
 .footer-nav {
@@ -863,12 +879,13 @@
 }
 
 .footer-link {
+  position: relative;
   font-family: var(--font-body);
   font-size: 0.78rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-cream);
-  opacity: 0.45;
+  opacity: 0.485;
   text-decoration: none;
   transition: opacity 0.2s ease;
 }
@@ -884,6 +901,7 @@
 }
 
 .footer-social-link {
+  position: relative;
   color: var(--color-cream);
   opacity: 0.4;
   transition:
@@ -906,7 +924,7 @@
   font-family: var(--font-body);
   font-size: 0.7rem;
   color: var(--color-cream);
-  opacity: 0.25;
+  opacity: 0.485;
   letter-spacing: 0.08em;
 }
 

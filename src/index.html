@@ -5,12 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Barbero Maykol — Tacuarembó</title>
     <link rel="stylesheet" href="output.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Lato:wght@300;400;700&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="assets/fonts/playfair-display-latin-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
+    <link rel="preload" href="assets/fonts/lato-latin-300.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/lato-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/lato-latin-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/playfair-display-latin-italic-700.woff2" as="font" type="font/woff2" crossorigin />
     <meta
       name="description"
       content="Barbero Maykol — Cortes, barba y afeitado clásico en Tacuarembó, Uruguay."
@@ -23,9 +28,9 @@
     <meta property="og:image" content="assets/img/maykol.jpg" />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#1C1008" />
-    <link rel="icon" href="assets/img/favicon.ico" />
-    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
-    <link rel="manifest" href="site.webmanifest" />
+    <link rel="icon" href="assets/img/favicon.ico?v=maykol-m" />
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=maykol-m" />
+    <link rel="manifest" href="site.webmanifest?v=maykol-m" />
   </head>
   <body class="antialiased">
     <!-- ══════════════════════════════════════
@@ -101,6 +106,8 @@
           id="menu-btn"
           class="md:hidden flex flex-col gap-1.5 p-2"
           aria-label="Abrir menú"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
         >
           <span
             class="hamburger-bar block w-6 h-px transition-all duration-200"
@@ -120,6 +127,7 @@
       <!-- Mobile menu -->
       <div
         id="mobile-menu"
+        inert
         class="mobile-menu md:hidden px-6 py-6 flex flex-col gap-5"
       >
         <a
@@ -152,6 +160,8 @@
       </div>
     </header>
 
+    <main id="main-content">
+
     <!-- ══════════════════════════════════════
        HERO
   ══════════════════════════════════════ -->
@@ -176,12 +186,12 @@
         <!-- Left column: text -->
         <div>
           <p
-            class="section-label fade-up text-xs tracking-[0.3em] uppercase mb-6 font-light"
+            class="section-label text-xs tracking-[0.3em] uppercase mb-6 font-light"
           >
             Tacuarembó, Uruguay &nbsp;·&nbsp;
           </p>
 
-          <h1 class="hero-title fade-up delay-1 leading-[0.9] mb-6">
+          <h1 class="hero-title leading-[0.9] mb-6">
             <span class="block text-6xl md:text-8xl font-black">Barbero</span>
             <span
               class="hero-title-accent block text-6xl md:text-8xl font-black italic"
@@ -189,7 +199,7 @@
             >
           </h1>
 
-          <div class="fade-up delay-2 flex items-center gap-4 mb-6">
+          <div class="flex items-center gap-4 mb-6">
             <div class="hero-accent-line h-px w-12"></div>
             <p class="hero-desc text-sm font-light leading-relaxed max-w-xs">
               Cortes de verdad, sin vueltas.<br />El lugar de siempre, con la
@@ -279,12 +289,12 @@
 
       <!-- Scroll indicator -->
       <div
-        class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10 opacity-40"
+        class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10"
       >
         <span class="scroll-label text-xs tracking-widest uppercase"
           >Deslizá</span
         >
-        <div class="scroll-line w-px h-10 animate-pulse"></div>
+        <div class="scroll-line w-px h-10 animate-pulse opacity-40"></div>
       </div>
     </section>
 
@@ -476,6 +486,9 @@
             >
               <img
                 src="assets/img/maykol.jpg"
+                width="750"
+                height="1334"
+                loading="lazy"
                 alt="Maykol - Barbero en Tacuarembó"
                 class="absolute inset-0 w-full h-full object-cover"
               />
@@ -585,101 +598,117 @@
           <!-- Each item gets a data-index for the lightbox -->
           <!-- Vary the aspect classes: galeria-item--tall / --wide / --square -->
 
-          <div class="galeria-item galeria-item--tall" data-index="0">
+          <button type="button" class="galeria-item galeria-item--tall" data-index="0" aria-haspopup="dialog">
             <img
               src="assets/img/g1.jpg"
-              alt="Corte — Barbero Maykol"
+                width="750"
+                height="750"
+              alt="Maykol cortando el cabello de un cliente en la barbería"
               class="w-full h-full object-cover"
               loading="lazy"
             />
-            <div class="galeria-item-overlay">
+            <span class="galeria-item-overlay" aria-hidden="true">
               <span class="galeria-zoom-icon">⊕</span>
-            </div>
-          </div>
+            </span>
+          </button>
 
-          <div class="galeria-item galeria-item--square" data-index="1">
+          <button type="button" class="galeria-item galeria-item--square" data-index="1" aria-haspopup="dialog">
             <img
-              src="assets/img/g2.png"
-              alt="Corte — Barbero Maykol"
+              src="assets/img/g2.webp"
+                width="475"
+                height="533"
+              alt="Corte con degradado lateral y cabello ondulado, vista derecha"
               class="w-full h-full object-cover"
               loading="lazy"
             />
-            <div class="galeria-item-overlay">
+            <span class="galeria-item-overlay" aria-hidden="true">
               <span class="galeria-zoom-icon">⊕</span>
-            </div>
-          </div>
+            </span>
+          </button>
 
-          <div class="galeria-item galeria-item--square" data-index="2">
+          <button type="button" class="galeria-item galeria-item--square" data-index="2" aria-haspopup="dialog">
             <img
-              src="assets/img/g3.png"
-              alt="Corte — Barbero Maykol"
+              src="assets/img/g3.webp"
+                width="437"
+                height="543"
+              alt="Corte peinado hacia atrás con volumen, vista izquierda"
               class="w-full h-full object-cover"
               loading="lazy"
             />
-            <div class="galeria-item-overlay">
+            <span class="galeria-item-overlay" aria-hidden="true">
               <span class="galeria-zoom-icon">⊕</span>
-            </div>
-          </div>
+            </span>
+          </button>
 
-          <div class="galeria-item galeria-item--wide" data-index="3">
+          <button type="button" class="galeria-item galeria-item--wide" data-index="3" aria-haspopup="dialog">
             <img
-              src="assets/img/g4.png"
-              alt="Corte — Barbero Maykol"
+              src="assets/img/g4.webp"
+                width="470"
+                height="593"
+              alt="Corte con degradado y volumen en la nuca, vista izquierda"
               class="w-full h-full object-cover"
               loading="lazy"
             />
-            <div class="galeria-item-overlay">
+            <span class="galeria-item-overlay" aria-hidden="true">
               <span class="galeria-zoom-icon">⊕</span>
-            </div>
-          </div>
+            </span>
+          </button>
 
-          <div class="galeria-item galeria-item--tall" data-index="4">
+          <button type="button" class="galeria-item galeria-item--tall" data-index="4" aria-haspopup="dialog">
             <img
-              src="assets/img/g5.png"
-              alt="Corte — Barbero Maykol"
+              src="assets/img/g5.webp"
+                width="471"
+                height="558"
+              alt="Maykol junto a un cliente después de un corte"
               class="w-full h-full object-cover"
               loading="lazy"
             />
-            <div class="galeria-item-overlay">
+            <span class="galeria-item-overlay" aria-hidden="true">
               <span class="galeria-zoom-icon">⊕</span>
-            </div>
-          </div>
+            </span>
+          </button>
 
-          <div class="galeria-item galeria-item--square" data-index="5">
+          <button type="button" class="galeria-item galeria-item--square" data-index="5" aria-haspopup="dialog">
             <img
-              src="assets/img/g6.png"
-              alt="Corte — Barbero Maykol"
+              src="assets/img/g6.webp"
+                width="471"
+                height="567"
+              alt="Corte con raya lateral y degradado, vista derecha"
               class="w-full h-full object-cover"
               loading="lazy"
             />
-            <div class="galeria-item-overlay">
+            <span class="galeria-item-overlay" aria-hidden="true">
               <span class="galeria-zoom-icon">⊕</span>
-            </div>
-          </div>
+            </span>
+          </button>
 
-          <div class="galeria-item galeria-item--square" data-index="6">
+          <button type="button" class="galeria-item galeria-item--square" data-index="6" aria-haspopup="dialog">
             <img
-              src="assets/img/g7.png"
-              alt="Corte — Barbero Maykol"
+              src="assets/img/g7.webp"
+                width="440"
+                height="586"
+              alt="Corte con flequillo recto y degradado, vista izquierda"
               class="w-full h-full object-cover"
               loading="lazy"
             />
-            <div class="galeria-item-overlay">
+            <span class="galeria-item-overlay" aria-hidden="true">
               <span class="galeria-zoom-icon">⊕</span>
-            </div>
-          </div>
+            </span>
+          </button>
 
-          <div class="galeria-item galeria-item--wide" data-index="7">
+          <button type="button" class="galeria-item galeria-item--wide" data-index="7" aria-haspopup="dialog">
             <img
-              src="assets/img/g8.png"
-              alt="Corte — Barbero Maykol"
+              src="assets/img/g8.webp"
+                width="471"
+                height="561"
+              alt="Corte con cabello rizado y degradado, vista izquierda"
               class="w-full h-full object-cover"
               loading="lazy"
             />
-            <div class="galeria-item-overlay">
+            <span class="galeria-item-overlay" aria-hidden="true">
               <span class="galeria-zoom-icon">⊕</span>
-            </div>
-          </div>
+            </span>
+          </button>
         </div>
         <!-- /galeria-grid -->
       </div>
@@ -712,7 +741,7 @@
                   <span class="ubicacion-day">Lun — Sáb</span>
                   <div class="ubicacion-shifts">
                     <span class="ubicacion-shift">9:00 – 12:00</span>
-                    <span class="ubicacion-shift-divider">·</span>
+                    <span class="ubicacion-shift-divider" aria-hidden="true">·</span>
                     <span class="ubicacion-shift">14:00 – 21:30</span>
                   </div>
                 </div>
@@ -736,8 +765,9 @@
           <!-- Map column -->
           <div class="ubicacion-map-wrapper">
             <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3393.543326760539!2d-55.964921624996045!3d-31.72836751140143!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95a84ee8a1e5a5cb%3A0x4d58642dabc28ddf!2sJuan%20Gomez%20Lopez%20235%2C%2045000%20Tacuaremb%C3%B3%2C%20Departamento%20de%20Tacuaremb%C3%B3!5e0!3m2!1sen!2suy!4v1779709218447!5m2!1sen!2suy"
+              data-src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3393.543326760539!2d-55.964921624996045!3d-31.72836751140143!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95a84ee8a1e5a5cb%3A0x4d58642dabc28ddf!2sJuan%20Gomez%20Lopez%20235%2C%2045000%20Tacuaremb%C3%B3%2C%20Departamento%20de%20Tacuaremb%C3%B3!5e0!3m2!1sen!2suy!4v1779709218447!5m2!1sen!2suy"
               class="ubicacion-map"
+              id="location-map"
               allowfullscreen=""
               loading="lazy"
               referrerpolicy="no-referrer-when-downgrade"
@@ -807,6 +837,8 @@
     <!-- ═══════════════════════════════════════════
      FOOTER
 ═══════════════════════════════════════════ -->
+    </main>
+
     <footer id="footer" class="footer">
       <div class="max-w-6xl mx-auto px-6">
         <div class="footer-inner">
@@ -877,7 +909,7 @@
     </footer>
 
     <!-- LIGHTBOX -->
-    <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Galería de trabajos" aria-hidden="true" inert>
       <button class="lightbox-close" id="lightboxClose" aria-label="Cerrar">
         ✕
       </button>
@@ -890,9 +922,9 @@
       <div class="lightbox-content" id="lightboxContent">
         <!-- JS populates this -->
       </div>
-      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <div class="lightbox-counter" id="lightboxCounter" aria-live="polite" aria-atomic="true"></div>
     </div>
 
-    <script src="main.js" defer></script>
+    <script src="main.min.js" defer></script>
   </body>
 </html>
