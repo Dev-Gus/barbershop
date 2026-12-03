@@ -12,19 +12,6 @@
   color: var(--color-muted);
 }
 
-/* Keep offscreen text, columns and filters out of startup layout work.
-   The browser renders each section as it approaches the viewport and remembers
-   its measured size; the fallback reserves space before that first render. */
-.services-section,
-.nosotros-section,
-.galeria-section,
-.ubicacion-section,
-.cta-section,
-.footer {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 900px;
-}
-
 /* ── Hero Section ── */
 .hero-section {
   background-color: var(--color-bark);

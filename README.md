@@ -15,3 +15,7 @@ Deploy Previews use `scripts/build-preview.mjs` to copy the build to
 preview and deploy permalink URLs. This prevents Netlify's injected review drawer
 from forcing synchronous layout and loading its third-party app. Production and
 ordinary local builds retain the existing `src` output and headers.
+
+The fonts used in the first viewport are preloaded together to avoid repeated
+late font swaps and layout passes. Their original files and face mappings remain
+unchanged.
