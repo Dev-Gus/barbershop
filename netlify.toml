@@ -1,0 +1,4 @@
+# Keep the performance-heavy review drawer out of Deploy Previews only.
+[context.deploy-preview]
+  command = "npm run build && node scripts/build-preview.mjs"
+  publish = ".netlify-preview"
