@@ -1,3 +1,39 @@
+/* Booking requests share the site's existing palette and typography. */
+.booking { color: var(--color-cream); background: var(--color-bark-2); }
+.booking [hidden] { display: none !important; }
+.booking-intro { max-width: 42rem; margin-bottom: 2.5rem; }
+.booking-intro > p:last-child { margin-top: 1.5rem; line-height: 1.7; }
+.booking form, #booking-success { max-width: 48rem; }
+.booking fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.booking-grid { display: grid; gap: 1.5rem; }
+.booking-field { min-width: 0; }
+.booking label { display: block; margin-bottom: .5rem; font-weight: 700; }
+.booking label span, .booking-note { font-size: .875rem; font-weight: 400; color: var(--color-muted); }
+.booking input:not([type="hidden"]):not([type="checkbox"]), .booking select, .booking textarea {
+  display: block; width: 100%; min-width: 0; min-height: 3rem; padding: .75rem;
+  color: var(--color-cream); background: var(--color-bark); border: 1px solid var(--color-muted);
+  border-radius: 0; font: inherit; color-scheme: dark;
+}
+.booking textarea { resize: vertical; }
+.booking :is(input, select, textarea, button, a):focus-visible {
+  outline: 2px solid var(--color-cream); outline-offset: 4px;
+}
+.booking .booking-error { margin-top: .5rem; color: #ffc8bb; font-size: .875rem; }
+.booking [aria-invalid="true"] { border-color: #ffc8bb !important; }
+.booking-note { margin: .75rem 0 1.25rem; line-height: 1.6; }
+.booking-button { display: inline-block; padding: 1rem 1.5rem; font-weight: 700; margin-top: .5rem; text-align: center; }
+.booking button { cursor: pointer; }
+.booking button:disabled { opacity: .65; cursor: wait; }
+.booking-retry, #booking-fallback a { text-decoration: underline; text-underline-offset: .25em; }
+.booking-retry { min-height: 3rem; }
+#booking-status { margin-top: 1rem; max-width: 48rem; }
+#booking-success h3 { font: 700 2rem var(--font-display); margin-bottom: 1rem; }
+#booking-success p { line-height: 1.7; margin-bottom: 1rem; }
+@media (min-width: 48rem) {
+  .booking-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .booking-wide { grid-column: 1 / -1; }
+}
+
 /* ── Navbar & Navigation ── */
 .navbar {
   background-color: transparent;

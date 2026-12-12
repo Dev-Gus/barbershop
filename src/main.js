@@ -126,3 +126,180 @@ window.matchMedia("(min-width: 48rem)").addEventListener("change", (event) => {
   }, { rootMargin: "600px 0px" });
   observer.observe(section);
 })();
+
+// Booking request: no provider traffic before interaction; no stored customer data.
+(() => {
+  const form = document.getElementById("booking-form");
+  if (!form) return;
+  const fields = [...form.querySelectorAll("[data-booking-field]")];
+  const fieldset = document.getElementById("booking-fields");
+  const day = document.getElementById("booking-day");
+  const button = document.getElementById("booking-submit");
+  const status = document.getElementById("booking-status");
+  const fallback = document.getElementById("booking-fallback");
+  const captcha = document.getElementById("booking-captcha");
+  const retry = document.getElementById("booking-captcha-retry");
+  const success = document.getElementById("booking-success");
+  const continuation = document.getElementById("booking-continue");
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  let sending = false, completed = false, widgetId, token = "", captchaScript, captchaTimer;
+  function showStatus(message, error = false) {
+    status.textContent = message;
+    fallback.hidden = !error;
+  }
+  function configured() {
+    return uuid.test(form.elements.namedItem("access_key").value.trim()) && uuid.test(captcha.dataset.sitekey?.trim() || "");
+  }
+  function configurationMessage() {
+    showStatus("Las solicitudes por formulario todavía no están habilitadas. Escribinos por WhatsApp.", true);
+  }
+  // Use the barber's calendar day, including for visitors in other time zones.
+  function today() {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Montevideo", year: "numeric", month: "2-digit", day: "2-digit",
+    }).formatToParts(new Date());
+    const part = type => parts.find(value => value.type === type).value;
+    return `${part("year")}-${part("month")}-${part("day")}`;
+  }
+  function validate(field) {
+    const value = field.value.trim();
+    let error = "";
+    day.min = today();
+    if (field.required && !value) error = "Completá este campo.";
+    else if (field.maxLength > 0 && value.length > field.maxLength) error = "El texto es demasiado largo.";
+    else if (field.name === "phone" && (!/^[+\d\s().-]+$/.test(value) || !/^\d{7,15}$/.test(value.replace(/\D/g, "")))) {
+      error = "Ingresá un teléfono de 7 a 15 dígitos, con código de país si corresponde.";
+    } else if (field === day && value) {
+      const parsed = new Date(`${value}T12:00:00Z`);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value || value < day.min) {
+        error = "Elegí una fecha válida desde hoy, según la hora de Uruguay.";
+      }
+    } else if (field instanceof HTMLSelectElement && ![...field.options].some(option => option.value === value && value)) {
+      error = "Elegí una de las opciones.";
+    }
+    if (!error && !field.validity.valid) error = "Revisá este campo.";
+    const feedback = document.getElementById(`${field.id}-error`);
+    feedback.textContent = error;
+    feedback.hidden = !error;
+    if (error) field.setAttribute("aria-invalid", "true");
+    else field.removeAttribute("aria-invalid");
+    return !error;
+  }
+  function captchaFailure() {
+    clearTimeout(captchaTimer);
+    captchaScript?.remove();
+    captchaScript = undefined;
+    token = "";
+    retry.hidden = false;
+    showStatus("No se pudo cargar la verificación. Volvé a intentarlo o escribinos por WhatsApp.", true);
+  }
+  function renderCaptcha() {
+    try {
+      widgetId = window.hcaptcha.render(captcha, {
+        sitekey: captcha.dataset.sitekey.trim(), hl: "es", size: "compact", theme: "dark",
+        callback: value => { token = value; showStatus(""); },
+        "expired-callback": () => { token = ""; showStatus("La verificación venció. Completala de nuevo.", true); },
+        "error-callback": () => { token = ""; showStatus("No se pudo verificar. Intentá de nuevo o escribinos por WhatsApp.", true); },
+      });
+      retry.hidden = true;
+    } catch { widgetId = undefined; captchaFailure(); }
+  }
+  function loadCaptcha() {
+    if (completed || sending) return;
+    if (!configured()) { configurationMessage(); return; }
+    captcha.hidden = false;
+    if (widgetId !== undefined || captchaScript) return;
+    if (window.hcaptcha) { renderCaptcha(); return; }
+    retry.hidden = true;
+    window.bookingCaptchaReady = () => {
+      clearTimeout(captchaTimer);
+      captchaScript = undefined;
+      renderCaptcha();
+    };
+    captchaScript = document.createElement("script");
+    captchaScript.src = "https://js.hcaptcha.com/1/api.js?onload=bookingCaptchaReady&render=explicit&recaptchacompat=off";
+    captchaScript.async = true;
+    captchaScript.defer = true;
+    captchaScript.addEventListener("error", captchaFailure, { once: true });
+    captchaTimer = setTimeout(captchaFailure, 15000);
+    document.body.append(captchaScript);
+  }
+  fields.forEach(field => {
+    for (const event of ["input", "change"]) field.addEventListener(event, () => {
+      if (field.hasAttribute("aria-invalid")) validate(field);
+    });
+  });
+  form.addEventListener("focusin", loadCaptcha);
+  form.addEventListener("pointerdown", loadCaptcha);
+  retry.addEventListener("click", loadCaptcha);
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (sending || completed) return;
+    if (form.elements.namedItem("botcheck").checked) {
+      showStatus("No se pudo enviar la solicitud. Escribinos por WhatsApp.", true); return;
+    }
+    const invalid = fields.filter(field => !validate(field));
+    if (invalid.length) {
+      invalid[0].focus();
+      showStatus("Revisá los campos marcados antes de enviar.", true); return;
+    }
+    if (!configured()) { configurationMessage(); return; }
+    loadCaptcha();
+    if (!token) { showStatus("Completá la verificación antes de enviar.", true); return; }
+    const data = new FormData(form);
+    fields.forEach(field => data.set(field.name, field.value.trim()));
+    data.set("access_key", String(data.get("access_key")).trim());
+    data.set("h-captcha-response", token);
+    // Snapshot before disabling controls: the same details go to email and WhatsApp.
+    const [year, month, date] = String(data.get("day")).split("-");
+    const summary = [
+      "Hola Maykol, envié una solicitud de turno. ¿Me confirmás disponibilidad y horario?",
+      `Nombre: ${data.get("name")}`, `Teléfono: ${data.get("phone")}`,
+      `Servicio: ${data.get("service")}`, `Día preferido: ${date}/${month}/${year}`,
+      `Franja preferida: ${data.get("time")}`,
+      ...(data.get("message") ? [`Mensaje: ${data.get("message")}`] : []),
+    ].join("\n");
+    data.set("request_summary", summary);
+    sending = true;
+    fieldset.disabled = true;
+    button.textContent = "Enviando…";
+    form.setAttribute("aria-busy", "true");
+    showStatus("Enviando tu solicitud…");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST", headers: { Accept: "application/json" }, body: data, signal: controller.signal,
+      });
+      const result = await response.json();
+      if (!response.ok || result?.success !== true) throw new Error("Request not confirmed");
+      completed = true;
+      // Preserve the exact contact already used throughout this page.
+      const url = new URL(continuation.href);
+      url.searchParams.set("text", summary);
+      continuation.href = url.href;
+      form.reset();
+      form.hidden = true;
+      success.hidden = false;
+      showStatus("");
+      success.querySelector("h3").focus();
+    } catch {
+      showStatus("No pudimos confirmar el envío. Tus datos siguen en el formulario. Antes de reintentar, podés consultar por WhatsApp.", true);
+    } finally {
+      clearTimeout(timeout);
+      token = "";
+      if (widgetId !== undefined) {
+        try { window.hcaptcha.reset(widgetId); } catch { widgetId = undefined; }
+      }
+      const responseField = form.querySelector('[name="h-captcha-response"]');
+      if (responseField) responseField.value = "";
+      sending = false;
+      fieldset.disabled = completed;
+      button.textContent = "Enviar solicitud";
+      form.removeAttribute("aria-busy");
+    }
+  });
+  day.min = today();
+  fieldset.disabled = false;
+  if (!configured()) configurationMessage();
+})();

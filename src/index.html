@@ -778,6 +778,83 @@
       </div>
     </section>
 
+    <section id="solicitud" class="booking py-24" aria-labelledby="booking-title">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="booking-intro">
+          <p class="section-label text-xs tracking-[0.3em] uppercase mb-4">Coordinamos por WhatsApp</p>
+          <h2 id="booking-title" class="section-title text-5xl md:text-6xl font-black leading-none">Pedí tu turno</h2>
+          <p>Contanos qué necesitás y cuándo preferís venir. Esto es una solicitud: Maykol confirma la disponibilidad y el horario por WhatsApp.</p>
+        </div>
+        <noscript><p class="booking-note">Para usar el formulario necesitás JavaScript. También podés escribirnos con los botones de WhatsApp de la página.</p></noscript>
+        <form id="booking-form" aria-labelledby="booking-title" aria-describedby="booking-privacy" novalidate>
+          <!-- CONFIGURATION: replace BOTH public placeholders; never put a secret here. See README. -->
+          <input type="hidden" name="access_key" value="REPLACE_WITH_WEB3FORMS_KEY" />
+          <input type="hidden" name="subject" value="Solicitud de turno — Barbero Maykol" />
+          <input type="hidden" name="from_name" value="Barbero Maykol" />
+          <input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <!-- Disabled until JavaScript installs the submission guard. No native provider POST. -->
+          <fieldset id="booking-fields" disabled>
+            <legend class="sr-only">Datos para solicitar un turno</legend>
+            <div class="booking-grid">
+              <div class="booking-field">
+                <label for="booking-name">Nombre <span>(obligatorio)</span></label>
+                <input id="booking-name" name="name" autocomplete="name" required maxlength="100" aria-describedby="booking-name-error" data-booking-field />
+                <p id="booking-name-error" class="booking-error" hidden></p>
+              </div>
+              <div class="booking-field">
+                <label for="booking-phone">Teléfono / WhatsApp <span>(obligatorio)</span></label>
+                <input id="booking-phone" name="phone" type="tel" autocomplete="tel" required maxlength="40" aria-describedby="booking-phone-error" data-booking-field />
+                <p id="booking-phone-error" class="booking-error" hidden></p>
+              </div>
+              <div class="booking-field booking-wide">
+                <label for="booking-service">Servicio <span>(obligatorio)</span></label>
+                <select id="booking-service" name="service" required aria-describedby="booking-service-error" data-booking-field>
+                  <option value="">Elegí un servicio</option>
+                  <option>Corte de cabello — $450</option>
+                  <option>Arreglo de barba — $150</option>
+                  <option>Combo corte + barba — $550</option>
+                  <option>Afeitado clásico — $200</option>
+                  <option>Diseño de cejas — $70</option>
+                  <option>Corte de niño — $300</option>
+                </select>
+                <p id="booking-service-error" class="booking-error" hidden></p>
+                <p class="booking-note">Los precios pueden variar según largo y complejidad. Consultá directo con Maykol.</p>
+              </div>
+              <div class="booking-field">
+                <label for="booking-day">Día preferido <span>(obligatorio)</span></label>
+                <input id="booking-day" name="day" type="date" required aria-describedby="booking-day-error" data-booking-field />
+                <p id="booking-day-error" class="booking-error" hidden></p>
+              </div>
+              <div class="booking-field">
+                <label for="booking-time">Franja preferida <span>(obligatorio)</span></label>
+                <select id="booking-time" name="time" required aria-describedby="booking-time-error" data-booking-field>
+                  <option value="">Elegí una franja</option>
+                  <option>Mañana</option><option>Tarde</option><option>Noche</option>
+                </select>
+                <p id="booking-time-error" class="booking-error" hidden></p>
+              </div>
+              <div class="booking-field booking-wide">
+                <label for="booking-message">Mensaje <span>(opcional)</span></label>
+                <textarea id="booking-message" name="message" rows="4" maxlength="1000" aria-describedby="booking-message-error" data-booking-field></textarea>
+                <p id="booking-message-error" class="booking-error" hidden></p>
+              </div>
+            </div>
+            <div id="booking-captcha" data-sitekey="REPLACE_WITH_HCAPTCHA_SITE_KEY" hidden></div>
+            <button id="booking-captcha-retry" class="booking-retry" type="button" hidden>Volver a cargar la verificación</button>
+            <p id="booking-privacy" class="booking-note">Web3Forms procesa los datos para enviárselos a Maykol por correo. hCaptcha se carga al interactuar con el formulario habilitado. No incluyas información sensible.</p>
+            <button id="booking-submit" class="btn-primary booking-button" type="submit">Enviar solicitud</button>
+          </fieldset>
+        </form>
+        <div id="booking-success" hidden>
+          <h3 tabindex="-1">Solicitud enviada</h3>
+          <p>Falta confirmar el turno. Continuá por WhatsApp para coordinar la disponibilidad y el horario con Maykol.</p>
+          <a id="booking-continue" class="btn-primary booking-button" href="https://wa.me/598099508663" target="_blank" rel="noopener noreferrer">Continuar por WhatsApp</a>
+        </div>
+        <p id="booking-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <p id="booking-fallback" hidden><a href="https://wa.me/598099508663?text=Hola%20Maykol%2C%20quiero%20reservar%20un%20turno" target="_blank" rel="noopener noreferrer">Escribile a Maykol por WhatsApp</a></p>
+      </div>
+    </section>
+
     <!-- ═══════════════════════════════════════════
      CTA FINAL
 ═══════════════════════════════════════════ -->
