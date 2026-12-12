@@ -143,6 +143,7 @@ window.matchMedia("(min-width: 48rem)").addEventListener("change", (event) => {
   const continuation = document.getElementById("booking-continue");
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   let sending = false, completed = false, widgetId, token = "", captchaScript, captchaTimer;
+  let renderingCaptcha = false;
   function showStatus(message, error = false) {
     status.textContent = message;
     fallback.hidden = !error;
@@ -185,7 +186,9 @@ window.matchMedia("(min-width: 48rem)").addEventListener("change", (event) => {
     else field.removeAttribute("aria-invalid");
     return !error;
   }
-  function captchaFailure() {
+  function captchaFailure(script = captchaScript) {
+    // A removed script may still finish or fail after a retry has started.
+    if (script !== captchaScript || widgetId !== undefined) return;
     clearTimeout(captchaTimer);
     captchaScript?.remove();
     captchaScript = undefined;
@@ -194,6 +197,8 @@ window.matchMedia("(min-width: 48rem)").addEventListener("change", (event) => {
     showStatus("No se pudo cargar la verificación. Volvé a intentarlo o escribinos por WhatsApp.", true);
   }
   function renderCaptcha() {
+    if (widgetId !== undefined || renderingCaptcha || completed) return;
+    renderingCaptcha = true;
     try {
       widgetId = window.hcaptcha.render(captcha, {
         sitekey: captcha.dataset.sitekey.trim(), hl: "es", size: "compact", theme: "dark",
@@ -202,8 +207,15 @@ window.matchMedia("(min-width: 48rem)").addEventListener("change", (event) => {
         "error-callback": () => { token = ""; showStatus("No se pudo verificar. Intentá de nuevo o escribinos por WhatsApp.", true); },
       });
       retry.hidden = true;
-    } catch { widgetId = undefined; captchaFailure(); }
+    } catch { captchaFailure(); }
+    finally { renderingCaptcha = false; }
   }
+  window.bookingCaptchaReady = () => {
+    if (typeof window.hcaptcha?.render !== "function") return;
+    clearTimeout(captchaTimer);
+    captchaScript = undefined;
+    renderCaptcha();
+  };
   function loadCaptcha() {
     if (completed || sending) return;
     if (!configured()) { configurationMessage(); return; }
@@ -211,17 +223,13 @@ window.matchMedia("(min-width: 48rem)").addEventListener("change", (event) => {
     if (widgetId !== undefined || captchaScript) return;
     if (window.hcaptcha) { renderCaptcha(); return; }
     retry.hidden = true;
-    window.bookingCaptchaReady = () => {
-      clearTimeout(captchaTimer);
-      captchaScript = undefined;
-      renderCaptcha();
-    };
     captchaScript = document.createElement("script");
     captchaScript.src = "https://js.hcaptcha.com/1/api.js?onload=bookingCaptchaReady&render=explicit&recaptchacompat=off";
     captchaScript.async = true;
     captchaScript.defer = true;
-    captchaScript.addEventListener("error", captchaFailure, { once: true });
-    captchaTimer = setTimeout(captchaFailure, 15000);
+    const script = captchaScript;
+    captchaScript.addEventListener("error", () => captchaFailure(script), { once: true });
+    captchaTimer = setTimeout(() => captchaFailure(script), 15000);
     document.body.append(captchaScript);
   }
   fields.forEach(field => {
@@ -289,7 +297,8 @@ window.matchMedia("(min-width: 48rem)").addEventListener("change", (event) => {
       clearTimeout(timeout);
       token = "";
       if (widgetId !== undefined) {
-        try { window.hcaptcha.reset(widgetId); } catch { widgetId = undefined; }
+        // Keep ownership even if reset throws: another render would duplicate it.
+        try { window.hcaptcha.reset(widgetId); } catch { /* Allow a later reset retry. */ }
       }
       const responseField = form.querySelector('[name="h-captcha-response"]');
       if (responseField) responseField.value = "";

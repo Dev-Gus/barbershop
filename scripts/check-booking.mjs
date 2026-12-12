@@ -32,8 +32,9 @@ const server = http.createServer(async (req, res) => {
 await new Promise(done => server.listen(4187, '127.0.0.1', done));
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 const checks = [];
-const mockCaptcha = `window.captchaMocks={resets:0};
+const mockCaptcha = `window.captchaMocks ||= {resets:0,renders:0};
 window.hcaptcha={render:(el,options)=>{window.captchaMocks.options=options;
+ window.captchaMocks.renders++;
  const button=document.createElement('button');button.type='button';button.id='mock-solve';button.textContent='Verificación simulada';
  button.onclick=()=>options.callback('mock-token');el.replaceChildren(button);return 0;},
  reset:()=>{window.captchaMocks.resets++;}};window.bookingCaptchaReady();`;
@@ -71,6 +72,13 @@ async function open(path = '/', configured = true, options = {}) {
   if (options.fastTimeout) await page.evaluateOnNewDocument(() => {
     const original = window.setTimeout;
     window.setTimeout = (fn, ms, ...args) => original(fn, ms === 20000 ? 100 : ms, ...args);
+  });
+  if (options.captchaTimeout) await page.evaluateOnNewDocument(() => {
+    const original = window.setTimeout;
+    window.setTimeout = (fn, ms, ...args) => {
+      if (ms === 15000) { window.expireCaptchaLoad = fn; return original(() => {}, 60000); }
+      return original(fn, ms, ...args);
+    };
   });
   if (options.clock) await page.evaluateOnNewDocument(() => {
     const OriginalDate = Date;
@@ -155,6 +163,36 @@ try {
   await page.evaluate(() => window.captchaMocks.options['expired-callback']()); await submit(); assert.equal(posts.length, 0);
   await solve(); await page.evaluate(() => window.captchaMocks.options['error-callback']()); await submit(); assert.equal(posts.length, 0);
   checks.push('captcha lazy loading, load retry, expiration and verification error');
+
+  await open('/', true, { captchaTimeout: true }); await fill();
+  // Capture the first script callback, then time it out before it completes.
+  await page.evaluate(() => {
+    document.querySelector('#booking-form').dispatchEvent(new Event('focusin'));
+    window.lateCaptchaReady = window.bookingCaptchaReady;
+    window.staleCaptchaScript = document.querySelector('script[src*="js.hcaptcha.com"]');
+    window.expireCaptchaLoad();
+    document.querySelector('#booking-captcha-retry').click();
+    window.staleCaptchaScript.dispatchEvent(new Event('error'));
+  });
+  await page.waitForSelector('#mock-solve');
+  await page.evaluate(() => {
+    window.lateCaptchaReady();
+    window.bookingCaptchaReady();
+    window.staleCaptchaScript.dispatchEvent(new Event('error'));
+    window.expireCaptchaLoad();
+    document.querySelector('#booking-form').dispatchEvent(new Event('pointerdown'));
+  });
+  assert.equal(await page.evaluate(() => window.captchaMocks.renders), 1, 'late completion after timeout/retry must not render a second widget');
+  assert.equal(await page.$eval('#booking-captcha-retry', el => el.hidden), true);
+  await solve(); responseMode = 'rejected'; await submit(); await waitIdle();
+  await submit(); assert.equal(posts.length, 1, 'failed submit requires a fresh token');
+  responseMode = 'success'; await solve(); await submit();
+  await page.waitForSelector('#booking-success:not([hidden])');
+  assert.equal(posts.length, 2);
+  assert.equal(await page.evaluate(() => window.captchaMocks.renders), 1);
+  assert.equal(await page.evaluate(() => window.captchaMocks.resets), 2);
+  assert.deepEqual(pageErrors, []);
+  checks.push('load timeout, retry, repeated late callbacks and stale errors: one widget survives failed-submit retry');
 
   for (const mode of ['http', 'rejected', 'json', 'network']) {
     await open(); await fill(); await solve(); responseMode = mode; await submit(); await waitIdle();
